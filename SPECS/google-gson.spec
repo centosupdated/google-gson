@@ -1,18 +1,23 @@
 Name:           google-gson
-Version:        2.8.2
+Version:        2.8.6
 Release:        3%{?dist}
 Summary:        Java lib for conversion of Java objects into JSON representation
 License:        ASL 2.0
 URL:            https://github.com/google/gson
 Source0:        https://github.com/google/gson/archive/gson-parent-%{version}.tar.gz
 Patch0:         osgi-export-internal.patch
+Patch1:         java-eight-build.patch
+
+# This commit added a dependency on templating-maven-plugin,
+# we don't want it nor need it, so we revert it
+# https://github.com/google/gson/commit/d84e26d
+Patch2:         no-templating-maven-plugin.patch
 
 BuildArch:      noarch
 
 BuildRequires:  maven-local
 BuildRequires:  mvn(junit:junit)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
-BuildRequires:  mvn(org.sonatype.oss:oss-parent:pom:)
 
 %description
 Gson is a Java library that can be used to convert a Java object into its
@@ -29,6 +34,14 @@ This package contains the API documentation for %{name}.
 %prep
 %setup -q -n gson-gson-parent-%{version}
 %patch0 -p1
+%patch1 -p1
+%patch2 -p1
+
+# remove unnecessary dependency on parent POM
+%pom_remove_parent
+
+# presence of these files breaks builds with Java 8
+find -name "module-info.java" -print -delete
 
 # Use felix maven-bundle-plugin only for OSGi metadata
 %pom_remove_plugin :bnd-maven-plugin gson
@@ -59,6 +72,18 @@ This package contains the API documentation for %{name}.
 %license LICENSE
 
 %changelog
+* Wed Jan 29 2020 Fedora Release Engineering <releng@fedoraproject.org> - 2.8.6-3
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_32_Mass_Rebuild
+
+* Thu Nov 21 2019 Fabio Valentini <decathorpe@gmail.com> - 2.8.6-2
+- Remove unnecessary dependency on parent POM.
+
+* Fri Nov 01 2019 Fabio Valentini <decathorpe@gmail.com> - 2.8.6-1
+- Update to version 2.8.6.
+
+* Thu Jul 25 2019 Fedora Release Engineering <releng@fedoraproject.org> - 2.8.2-4
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_31_Mass_Rebuild
+
 * Fri Feb 01 2019 Fedora Release Engineering <releng@fedoraproject.org> - 2.8.2-3
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_30_Mass_Rebuild
 
