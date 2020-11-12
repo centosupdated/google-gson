@@ -1,6 +1,6 @@
 Name:           google-gson
 Version:        2.8.6
-Release:        3%{?dist}
+Release:        5%{?dist}
 Summary:        Java lib for conversion of Java objects into JSON representation
 License:        ASL 2.0
 URL:            https://github.com/google/gson
@@ -59,7 +59,7 @@ find -name "module-info.java" -print -delete
   </executions>" gson
 
 %build
-%mvn_build
+%mvn_build --xmvn-javadoc
 
 %install
 %mvn_install
@@ -68,10 +68,16 @@ find -name "module-info.java" -print -delete
 %license LICENSE
 %doc README.md CHANGELOG.md UserGuide.md
 
-%files javadoc -f .mfiles-javadoc
+%files javadoc  -f .mfiles-javadoc
 %license LICENSE
 
 %changelog
+* Fri Jul 10 2020 Jiri Vanek <jvanek@redhat.com> - 2.8.6-5
+- Rebuilt for JDK-11, see https://fedoraproject.org/wiki/Changes/Java11
+
+* Mon Jun 06 2020 Fedora Release Engineering <releng@fedoraproject.org> - 2.8.6-4
+- fixed javadoc to build on jdk11
+
 * Wed Jan 29 2020 Fedora Release Engineering <releng@fedoraproject.org> - 2.8.6-3
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_32_Mass_Rebuild
 
